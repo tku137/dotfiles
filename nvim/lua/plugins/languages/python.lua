@@ -46,7 +46,6 @@ end
 
 -- Add a keymap for toggling BasedPyright settings
 -- This toggles BasedPyright's typeCheckingMode between "basic" and "recommended"
--- and additionally enables/disables inlay hints
 -- Deferred to VeryLazy because Snacks is not available at spec-parse time
 vim.api.nvim_create_autocmd("User", {
   pattern = "VeryLazy",
@@ -56,9 +55,9 @@ vim.api.nvim_create_autocmd("User", {
       .new({
         name = "BasedPyright Strict Mode",
         get = function()
-          local client = vim.lsp.get_clients({ name = "basedpyright" })[1]
-          ---@diagnostic disable-next-line: undefined-field
-          return client and client.config.settings.basedpyright.analysis.typeCheckingMode == "recommended"
+          local client = vim.lsp.get_clients({ bufnr = 0, name = "basedpyright" })[1]
+          local mode = client and vim.tbl_get(client.settings, "basedpyright", "analysis", "typeCheckingMode")
+          return mode == "recommended"
         end,
         set = function()
           require("utils.lsp_utils").toggle_basedpyright_settings({ silent = true })

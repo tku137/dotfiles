@@ -4,17 +4,6 @@ local function augroup(name)
   return vim.api.nvim_create_augroup(name, { clear = true })
 end
 
--- Most important autocmd that reloads the config when it's saved :)
-vim.api.nvim_create_autocmd("BufWritePost", {
-  desc = "Reload Neovim config on save",
-  group = augroup("reload_config"),
-  pattern = { "init.lua", "lua/config/*.lua" },
-  callback = function()
-    vim.cmd("source $MYVIMRC")
-    print("Config reloaded!")
-  end,
-})
-
 -- Fix strange bug where first buffer has no filetype set and
 -- thus treesitter and other plugins do not work
 vim.api.nvim_create_autocmd("BufEnter", {
@@ -22,16 +11,6 @@ vim.api.nvim_create_autocmd("BufEnter", {
     if vim.bo.filetype == "" then
       vim.cmd("filetype detect")
     end
-  end,
-})
-
--- Highlight when yanking (copying) text
---  See :help vim.highlight.on_yank()
-vim.api.nvim_create_autocmd("TextYankPost", {
-  desc = "Highlight when yanking (copying) text",
-  group = augroup("highlight-yank"),
-  callback = function()
-    vim.highlight.on_yank()
   end,
 })
 

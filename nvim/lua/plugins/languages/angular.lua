@@ -174,20 +174,11 @@ return {
   -- Angular-specific formatters
   {
     "stevearc/conform.nvim",
-    opts_extend = {
-      "formatters_by_ft.html", -- Angular templates
-    },
     opts = {
-      formatters_by_ft = {
-        -- Angular HTML templates
-        html = { "prettierd", "prettier", stop_after_first = true },
-      },
-      -- Custom formatter for Angular HTML templates
       formatters = {
         ["angular-prettier"] = {
-          command = "prettier",
-          args = { "--parser", "angular", "--stdin-filepath", "$FILENAME" },
-          stdin = true,
+          inherit = "prettier",
+          prepend_args = { "--parser", "angular" },
         },
       },
     },

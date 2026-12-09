@@ -40,15 +40,7 @@ return {
   {
     "neovim/nvim-lspconfig",
     event = { "BufReadPost", "BufNewFile" },
-    dependencies = {
-      {
-        -- Useful status updates for LSP.
-        "j-hui/fidget.nvim",
-        opts = {},
-      },
-      -- Allows extra capabilities provided by blink.cmp
-      "saghen/blink.cmp",
-    },
+    dependencies = { "saghen/blink.cmp" },
     opts_extend = { "servers" },
     config = function(_, opts)
       -- WARN: make sure to have LSPs installed either
