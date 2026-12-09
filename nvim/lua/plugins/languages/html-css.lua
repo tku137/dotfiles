@@ -124,7 +124,6 @@ return {
   {
     "stevearc/conform.nvim",
     opts_extend = {
-      "formatters_by_ft.html",
       "formatters_by_ft.css",
       "formatters_by_ft.scss",
       "formatters_by_ft.less",
@@ -139,7 +138,12 @@ return {
         },
       },
       formatters_by_ft = {
-        html = { "prettierd", "prettier_tailwind", stop_after_first = true },
+        html = function(bufnr)
+          if vim.endswith(vim.api.nvim_buf_get_name(bufnr), ".component.html") then
+            return { "angular-prettier", "prettierd", stop_after_first = true }
+          end
+          return { "prettierd", "prettier", stop_after_first = true }
+        end,
         css = { "prettierd", "prettier_tailwind", stop_after_first = true },
         scss = { "prettierd", "prettier_tailwind", stop_after_first = true },
         less = { "prettierd", "prettier_tailwind", stop_after_first = true },

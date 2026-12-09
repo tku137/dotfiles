@@ -40,15 +40,19 @@ end
 function M.project_root_path(bufnr)
   bufnr = bufnr or 0
 
-  -- Try LSP workspace folders
+  -- Prefer the LSP root for the current buffer.
   local clients = vim.lsp.get_clients({ bufnr = bufnr })
   for _, client in ipairs(clients) do
-    local wf = client.config and client.config.workspace_folders
-    if wf and wf[1] and wf[1].name then
-      return wf[1].name
+    if client.root_dir then
+      return client.root_dir
     end
-    if client.config and client.config.root_dir then
-      return client.config.root_dir
+    for _, folder in ipairs(client.workspace_folders or {}) do
+      if vim.startswith(folder.uri, "file://") then
+        local dir = vim.uri_to_fname(folder.uri)
+        if vim.fs.relpath(dir, vim.api.nvim_buf_get_name(bufnr)) then
+          return dir
+        end
+      end
     end
   end
 

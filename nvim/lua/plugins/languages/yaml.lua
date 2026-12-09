@@ -8,9 +8,8 @@ vim.api.nvim_create_autocmd("User", {
       .new({
         name = "YAML SchemaStore Toggle",
         get = function()
-          local client = vim.lsp.get_clients({ name = "yamlls" })[1]
-          ---@diagnostic disable-next-line: undefined-field
-          return client and client.config.settings.yaml.schemaStore.enable
+          local client = vim.lsp.get_clients({ bufnr = 0, name = "yamlls" })[1]
+          return client ~= nil and vim.tbl_get(client.settings, "yaml", "schemaStore", "enable") == true
         end,
         set = function(_)
           require("utils.lsp_utils").toggle_yaml_schema_store({ silent = true })

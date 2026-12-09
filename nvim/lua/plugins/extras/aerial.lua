@@ -4,10 +4,7 @@ return {
     "stevearc/aerial.nvim",
     lazy = true,
     event = { "BufReadPost", "BufNewFile", "BufWritePost" },
-    dependencies = {
-      "nvim-treesitter/nvim-treesitter",
-      "nvim-tree/nvim-web-devicons",
-    },
+    dependencies = { "nvim-treesitter/nvim-treesitter" },
     opts = {
       attach_mode = "global",
       backends = { "lsp", "treesitter", "markdown", "man" },

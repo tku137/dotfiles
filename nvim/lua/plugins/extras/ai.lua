@@ -99,8 +99,15 @@ return {
           input = {}, -- Enhances `ask()`
           picker = { -- Enhances `select()`
             actions = {
-              opencode_send = function(...)
-                return require("opencode").snacks_picker_send(...)
+              opencode_send = function(picker)
+                local opencode = require("opencode")
+                local items = vim.tbl_map(function(item)
+                  return item.file and opencode.format({ path = item.file, from = item.pos, to = item.end_pos })
+                    or item.text
+                end, picker:selected({ fallback = true }))
+                if #items > 0 then
+                  opencode.prompt(table.concat(items, ", ") .. " ")
+                end
               end,
             },
             win = {

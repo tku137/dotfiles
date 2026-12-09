@@ -7,7 +7,6 @@ return {
   "nvim-lualine/lualine.nvim",
   event = "VeryLazy", -- Make sure all components are available
   dependencies = {
-    "nvim-tree/nvim-web-devicons",
     "bwpge/lualine-pretty-path", -- LazyVim style path display
     {
       "AndreM222/copilot-lualine", -- copilot status

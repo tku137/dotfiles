@@ -115,33 +115,34 @@ function M.send_file_ref()
     return
   end
 
-  -- Make path relative to project root
-  local root = helpers.project_root_path()
-  local ref = vim.fn.fnamemodify(bufpath, ":.")
-  -- If fnamemodify didn't make it relative, try stripping project root
-  if vim.startswith(ref, "/") and root and vim.startswith(bufpath, root) then
-    ref = bufpath:sub(#root + 2) -- +2 to skip the trailing slash
+  if bufpath:find("%c") then
+    vim.notify("Cannot send a file path containing control characters", vim.log.levels.WARN)
+    return
   end
+
+  local ref = vim.fs.relpath(active_term.dir, bufpath) or bufpath
 
   -- Append line range only when invoked from visual mode
   local mode = vim.fn.mode()
   if mode == "v" or mode == "V" or mode == "\22" then
-    -- Exit visual mode to populate '< and '> marks without side effects
-    vim.api.nvim_feedkeys(vim.api.nvim_replace_termcodes("<Esc>", true, false, true), "nx", false)
-
-    local start_line = vim.fn.line("'<")
-    local end_line = vim.fn.line("'>")
-
-    if start_line > 0 and end_line > 0 and start_line ~= end_line then
-      ref = ref .. ":" .. start_line .. "-" .. end_line
-    elseif start_line > 0 and end_line > 0 then
-      ref = ref .. ":" .. start_line
+    local anchor, cursor = vim.fn.line("v"), vim.fn.line(".")
+    local first, last = math.min(anchor, cursor), math.max(anchor, cursor)
+    ref = ref .. ":" .. first
+    if first ~= last then
+      ref = ref .. "-" .. last
     end
+    vim.cmd.normal({ "\27", bang = true })
   end
 
-  -- Send ref to the terminal prompt without a trailing newline,
-  -- so the user can review/edit before pressing Enter.
-  active_term:send(ref, false)
+  -- ToggleTerm:send() appends Enter.
+  local job = active_term.job_id
+  if not job or vim.fn.jobwait({ job }, 0)[1] ~= -1 then
+    vim.notify("AI terminal process is no longer running", vim.log.levels.WARN)
+    return
+  end
+  vim.api.nvim_chan_send(job, ref)
+  active_term:scroll_bottom()
+  active_term:focus()
 end
 
 return M

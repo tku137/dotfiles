@@ -8,7 +8,7 @@
 --- The module exports functions that can be used to:
 --- - Toggle BasedPyright type checking modes and inlay hints dynamically
 --- - Toggle YAML language server schema store settings
---- - Load and merge external schema files for YAML validation
+--- - Load project schema metadata for YAML validation
 --- - Enable/disable PostgreSQL LSP client
 ---
 --- Usage examples:
@@ -22,10 +22,7 @@
 ---   lsp_utils.toggle_yaml_schema_store()
 ---
 ---   -- Load additional YAML schemas
----   local schemas = lsp_utils.load_schema_files({
----     "/path/to/schema1.lua",
----     "/path/to/schema2.lua"
----   }, "/project/root")
+---   local schemas = lsp_utils.load_schema_file("/project/root/.yamlls.extra.json")
 ---
 ---   -- Toggle PostgreSQL LSP
 ---   lsp_utils.toggle_postgres()
@@ -36,28 +33,26 @@
 ---@field silent? boolean
 
 ---@class YamlSchema
----@field name? string
+---@field name string
 ---@field description? string
----@field url? string
----@field fileMatch? string[]
+---@field url string
+---@field fileMatch string|string[]
 ---@field [string] any
 
 --- @class LspUtils
 --- @field toggle_basedpyright_settings fun(opts?: LspToggleOpts): nil Toggle BasedPyright type checking and inlay hints
 --- @field toggle_yaml_schema_store fun(opts?: LspToggleOpts): nil Toggle YAML schema store setting
---- @field load_schema_files fun(files: string[], default_base?: string): YamlSchema[] Load and merge schema files
+--- @field load_schema_file fun(file: string): YamlSchema[] Load schema metadata
 --- @field toggle_postgres fun(opts?: LspToggleOpts): nil Toggle PostgreSQL LSP client
 local M = {} ---@type LspUtils
 
-local uv = vim.uv or vim.loop
-
---- Toggle typeCheckingMode and inlay-hints for **basedpyright** without restart
+--- Toggle typeCheckingMode for **basedpyright** without restart
 --- @param opts? LspToggleOpts Optional configuration table
 --- @return nil
 function M.toggle_basedpyright_settings(opts)
   opts = opts or {}
 
-  local client = vim.lsp.get_clients({ name = "basedpyright" })[1]
+  local client = vim.lsp.get_clients({ bufnr = 0, name = "basedpyright" })[1]
   if not client then
     vim.notify("BasedPyright LSP is not active", vim.log.levels.WARN)
     return nil
@@ -65,7 +60,7 @@ function M.toggle_basedpyright_settings(opts)
 
   -- Guard settings shape a bit for luals
   ---@type table<string, any>
-  local settings = client.config.settings or {}
+  local settings = client.settings
   settings.basedpyright = settings.basedpyright or {}
   settings.basedpyright.analysis = settings.basedpyright.analysis or {}
 
@@ -75,7 +70,6 @@ function M.toggle_basedpyright_settings(opts)
   analysis.typeCheckingMode = (analysis.typeCheckingMode == "basic") and "recommended" or "basic"
 
   -- push the change to the running server
-  client.config.settings = settings
   ---@diagnostic disable-next-line: param-type-mismatch
   client:notify("workspace/didChangeConfiguration", { settings = settings })
 
@@ -95,21 +89,20 @@ end
 function M.toggle_yaml_schema_store(opts)
   opts = opts or {}
 
-  local client = vim.lsp.get_clients({ name = "yamlls" })[1]
+  local client = vim.lsp.get_clients({ bufnr = 0, name = "yamlls" })[1]
   if not client then
     vim.notify("YAML LSP is not active", vim.log.levels.WARN)
     return nil
   end
 
   ---@type table<string, any>
-  local cfg = client.config.settings or {}
+  local cfg = client.settings
   cfg.yaml = cfg.yaml or {}
   cfg.yaml.schemaStore = cfg.yaml.schemaStore or {}
 
   local store = cfg.yaml.schemaStore
   store.enable = not store.enable
 
-  client.config.settings = cfg
   ---@diagnostic disable-next-line: param-type-mismatch
   client:notify("workspace/didChangeConfiguration", { settings = cfg })
 
@@ -123,33 +116,36 @@ function M.toggle_yaml_schema_store(opts)
   return nil
 end
 
---- Loads and merges extra schema files from a list.
---- This function loads schema files and converts relative URLs to absolute file URIs.
---- @param files string[] List of absolute file paths to load schemas from
---- @param default_base? string Fallback base directory for relative URLs (defaults to current working directory)
---- @return YamlSchema[] Array of schema objects loaded from the files
-function M.load_schema_files(files, default_base)
-  default_base = default_base or vim.fn.getcwd()
+--- Read JSON schema metadata and resolve local paths relative to its file.
+--- @param file string
+--- @return YamlSchema[]
+function M.load_schema_file(file)
+  if not vim.uv.fs_stat(file) then
+    return {}
+  end
 
-  ---@type YamlSchema[]
+  local ok, entries = pcall(function()
+    return vim.json.decode(table.concat(vim.fn.readfile(file), "\n"))
+  end)
+  if not ok or not vim.islist(entries) then
+    vim.notify("Expected a JSON array in " .. file, vim.log.levels.WARN)
+    return {}
+  end
+
   local schemas = {}
-
-  for _, file in ipairs(files) do
-    if uv.fs_stat(file) then
-      local ok, result = pcall(dofile, file)
-      if ok and type(result) == "table" then
-        for _, schema in ipairs(result) do
-          ---@cast schema YamlSchema
-
-          -- Convert relative URLs to absolute file URIs.
-          if schema.url and schema.url:sub(1, 1) == "." then
-            local relative_path = schema.url:sub(3) -- remove "./"
-            schema.url = "file://" .. default_base .. "/" .. relative_path
-          end
-
-          table.insert(schemas, schema)
-        end
+  for i, schema in ipairs(entries) do
+    if type(schema) ~= "table"
+      or type(schema.name) ~= "string"
+      or type(schema.url) ~= "string"
+      or not (type(schema.fileMatch) == "string" or vim.islist(schema.fileMatch))
+    then
+      vim.notify(("Invalid schema entry %d in %s"):format(i, file), vim.log.levels.WARN)
+    else
+      if not schema.url:match("^%a[%w+.-]*:") and not vim.startswith(schema.url, "/") then
+        local path = vim.fs.normalize(vim.fs.joinpath(vim.fs.dirname(file), schema.url), { expand_env = false })
+        schema.url = vim.uri_from_fname(path)
       end
+      table.insert(schemas, schema)
     end
   end
 
@@ -163,26 +159,11 @@ function M.toggle_postgres(opts)
   opts = opts or {}
 
   local name = "postgres_lsp"
-  local active = vim.lsp.is_enabled(name)
-
-  if active then
-    vim.lsp.stop_client(vim.lsp.get_clients({ name = name }), true)
-    if not opts.silent then
-      vim.notify("Postgres LSP disabled")
-    end
-    return nil
-  end
-
-  vim.lsp.enable(name)
-
-  -- start immediately for the current buffer if the ft matches
-  if vim.bo.filetype == "sql" or vim.bo.filetype == "psql" then
-    ---@diagnostic disable-next-line: missing-fields
-    vim.lsp.start({ name = name })
-  end
+  local enable = not vim.lsp.is_enabled(name)
+  vim.lsp.enable(name, enable)
 
   if not opts.silent then
-    vim.notify("Postgres LSP enabled")
+    vim.notify("Postgres LSP " .. (enable and "enabled" or "disabled"))
   end
 
   return nil

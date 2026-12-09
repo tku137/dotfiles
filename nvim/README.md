@@ -1,6 +1,6 @@
 # Personal Development Environment
 
-[![Neovim ≥ 0.11](https://img.shields.io/badge/nvim-%E2%89%A50.11-57A143?logo=neovim&logoColor=white)](https://neovim.io/)
+[![Neovim ≥ 0.12](https://img.shields.io/badge/nvim-%E2%89%A50.12-57A143?logo=neovim&logoColor=white)](https://neovim.io/)
 ![Last commit](https://img.shields.io/github/last-commit/tku137/dotfiles)
 <a href="https://dotfyle.com/tku137/dotfiles-nvim-config-nvim"><img src="https://dotfyle.com/tku137/dotfiles-nvim-config-nvim/badges/plugins?style=flat" /></a>
 <a href="https://dotfyle.com/tku137/dotfiles-nvim-config-nvim"><img src="https://dotfyle.com/tku137/dotfiles-nvim-config-nvim/badges/leaderkey?style=flat" /></a>
@@ -13,7 +13,7 @@ A modern, modular and highly opinionated Neovim configuration.
 ## Quick Start
 
 1. **Prerequisites**:
-   - Neovim 0.11+ required (this config uses the new `vim.lsp` API)
+   - Neovim 0.12+ required
    - Git
    - a [Nerd Font](https://www.nerdfonts.com/)
    - Treesitter CLI
@@ -499,19 +499,20 @@ This configuration includes some custom functionality coded inside this config (
 - **Global Inlay Hints**: Inlay hints are enabled by default for every LSP that supports `textDocument/inlayHint`, via an `LspAttach` autocmd in `lsp.lua`. A 500 ms deferred retry ensures hints appear even for slow-starting servers (e.g. `lua_ls`). Toggle per-buffer with `<Leader>uh`.
 - **BasedPyright Dynamic Toggle**: Live switching between basic and strict type checking modes without LSP restart (`lsp_utils.toggle_basedpyright_settings()`) with `<Leader>cb` or `<LocalLeader>b` in Python buffers
 - **Interactive REPL**: Send a statement, definition, or visual selection with `<Leader>cIr`; use `<LocalLeader>r` for quick access in Python, Lua, and Scala buffers
-- **YAML Schema Validation**: Validate YAML files with custom schema loading from `.yamlls.extra.lua` files and live schema store toggle (`lsp_utils.toggle_yaml_schema_store()`) with `<Leader>uy`. Custom schema file declaration can be achieved using for example
+- **YAML Schema Validation**: Add `.yamlls.extra.json` in the YAML project root. Each entry describes a schema and points to its URL or a file relative to the metadata file. Use `<Leader>uy` to toggle the language server's built-in schema store for the current YAML workspace.
 
-```lua
--- .yamlls.extra.lua
-return {
+```json
+[
   {
-    name = "Project Config",
-    description = "Schema for project-specific configuration",
-    fileMatch = { "**/config/**/*.projectconfig.yaml" },
-    url = "./projectconfig.schema.json",
-  },
-}
+    "name": "Project Config",
+    "description": "Schema for project-specific configuration",
+    "fileMatch": ["**/config/**/*.projectconfig.yaml"],
+    "url": "./projectconfig.schema.json"
+  }
+]
 ```
+
+To migrate an existing `.yamlls.extra.lua`, copy its returned data into the JSON array above. The loader reads JSON data only.
 
 - **Intelligent Spell Language Detection**: Automatic spell language switching for LaTeX and Typst documents based on content patterns in the first N lines (e.g., German language package imports) by matching patterns, includes caching via lua meta-tables, easily configurable and extensible for other document types by modifying existing or adding new autocmds to `lua/config/autocmds.lua`
 - **PostgreSQL Dialect switching**: Additionally activate the `postgres_lsp` on demand with `<Leader>cp`. The `sqlls` LSP is used as a basis and you can specifically turn in a Postgres LSP (providing much better support), since it is impossible to distinguish dialects.
@@ -520,6 +521,8 @@ return {
 - **Filetype-Aware UI Components**: Conditional lualine components with filetype-based visibility logic for cleaner status line management (`ft_helpers.is_ft()`, `ft_helpers.is_not_ft()`)
 
 ## Notes
+
+After editing the Neovim configuration, use `:restart` to reload it and restore the current session.
 
 ### Project-specific AI rules (opencode.nvim)
 
@@ -595,7 +598,7 @@ In SQL buffers (`sql`, `mysql`, `plsql`), the `<localLeader>` menu provides shor
 > If you are using this config as part of the [tku137/dotfiles](https://github.com/tku137/dotfiles) repo, all prerequisites below (fzf, ripgrep, fd, and all LSP/formatter/linter tools) are installed automatically by `dotter deploy` via the post-deploy hook. You can skip the manual installation steps.
 
 1. **Prerequisites**:
-   - Neovim 0.11+ required (this config uses the new `vim.lsp` API)
+   - Neovim 0.12+ required
    - Git
    - a [Nerd Font](https://www.nerdfonts.com/)
    - Treesitter CLI
