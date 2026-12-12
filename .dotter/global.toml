@@ -64,6 +64,10 @@ depends = ["terminal"]
 [tmux.files]
 "tmux/tmux.conf" = "~/.config/tmux/tmux.conf"
 
+[tuios.files]
+"tuios/config.d/50-dotfiles.toml" = "~/.config/tuios/config.d/50-dotfiles.toml"
+"tuios/templates/project.tape" = "~/.config/tuios/templates/project.tape"
+
 [zellij.files]
 "zellij" = "~/.config/zellij"
 

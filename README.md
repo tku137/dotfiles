@@ -95,6 +95,7 @@ dotter deploy --force        # overwrite conflicting existing files
 | ghostty  | Ghostty terminal emulator                                 | terminal                   |
 | wezterm  | WezTerm terminal emulator                                 | terminal                   |
 | tmux     | tmux multiplexer                                          | —                          |
+| tuios    | TUIOS bindings and an optional project layout              | —                          |
 | zellij   | Zellij multiplexer                                        | —                          |
 | amethyst | Amethyst tiling window manager                            | —                          |
 | headless | Meta-package for headless/server machines                 | shell, tmux, nvim          |
@@ -142,6 +143,36 @@ git_email = "work@example.com"
 ```
 
 This is useful for adjusting font sizes on high-DPI displays or using different git credentials on work machines.
+
+## TUIOS
+
+Add `"tuios"` to `packages` in `.dotter/local.toml` and deploy with Dotter.
+The package loads from `~/.config/tuios/config.d`, with local overrides in
+`~/.config/tuios/config.toml`.
+
+Start a session for a project with `tuios new my-project` from the project
+directory. With that session attached, run this once from another terminal tab
+outside TUIOS to load the optional Code, Agents, Remote and Monitor layout.
+The tape uses workspace rename dialogs, which require input permissions
+available to the outside client.
+
+```sh
+tuios tape exec -s my-project ~/.config/tuios/templates/project.tape
+```
+
+In the Agents workspace, run `codex` and `claude` in the corresponding shells
+when you need them.
+
+| Key | Action |
+| --- | --- |
+| `Ctrl+a` | Leader. Press twice to send `Ctrl+a` to the pane. |
+| `Ctrl+p` | Command palette |
+| `Ctrl+1`–`Ctrl+5` | Select the numbered workspace in the current session |
+| `Ctrl+6` | Pane navigator |
+| `Ctrl+7` | Toggle pane zoom |
+| `Ctrl+8` / `Ctrl+9` | Previous / next TUIOS pane |
+| `Ctrl+0` | Toggle scratch terminal |
+| `Ctrl+h/j/k/l` | Navigate Neovim splits and adjacent TUIOS panes |
 
 ## Hooks
 
