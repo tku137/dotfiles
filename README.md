@@ -151,17 +151,19 @@ The package loads from `~/.config/tuios/config.d`, with local overrides in
 `~/.config/tuios/config.toml`.
 
 Start a session for a project with `tuios new my-project` from the project
-directory. With that session attached, run this once from another terminal tab
-outside TUIOS to load the optional Code, Agents, Remote and Monitor layout.
-The tape uses workspace rename dialogs, which require input permissions
-available to the outside client.
+directory. Set up its workspaces by hand, or open the Tape Manager with
+`Ctrl+a`, `T`, `m` in the new session and play `dotfiles-project` once for
+the optional Code, Agents, Remote and Monitor layout. In the Agents workspace,
+run `codex` and `claude` in the corresponding shells when you need them.
 
-```sh
-tuios tape exec -s my-project ~/.config/tuios/templates/project.tape
-```
+Detach with `Ctrl+a`, `d` and return with `tuios attach my-project`. The
+daemon keeps the session running while detached. After a restart, TUIOS
+restores the layout and working directories with fresh shells.
 
-In the Agents workspace, run `codex` and `claude` in the corresponding shells
-when you need them.
+To reuse the current workspace in another session, save it with `Ctrl+a`,
+`L`, `s` and load it with `Ctrl+a`, `L`, `l`. To record the steps for a
+multi-workspace setup, start with `Ctrl+a`, `T`, `r`, build the setup,
+and stop with `Ctrl+a`, `T`, `s`. Replay it from the Tape Manager.
 
 | Key | Action |
 | --- | --- |
