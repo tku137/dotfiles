@@ -1,12 +1,18 @@
 [startup]
+tiled = true
+daemon = true
 open_default_window = true
 start_in_terminal_mode = true
 
 [appearance]
+theme = "tokyonight"
 nvim_navigation = true
 scroll_column_width = 67
 scroll_column_max = 100
 scroll_column_presets = [50, 67, 100]
+
+[appearance.sidebar]
+files_style = "tree"
 
 [keybindings]
 leader_key = "ctrl+a"
