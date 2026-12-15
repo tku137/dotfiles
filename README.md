@@ -95,6 +95,7 @@ dotter deploy --force        # overwrite conflicting existing files
 | ghostty  | Ghostty terminal emulator                                 | terminal                   |
 | wezterm  | WezTerm terminal emulator                                 | terminal                   |
 | tmux     | tmux multiplexer                                          | —                          |
+| tuios    | TUIOS bindings and an optional project layout              | —                          |
 | zellij   | Zellij multiplexer                                        | —                          |
 | amethyst | Amethyst tiling window manager                            | —                          |
 | headless | Meta-package for headless/server machines                 | shell, tmux, nvim          |
@@ -143,6 +144,42 @@ git_email = "work@example.com"
 
 This is useful for adjusting font sizes on high-DPI displays or using different git credentials on work machines.
 
+## TUIOS
+
+Add `"tuios"` to `packages` in `.dotter/local.toml` and deploy with Dotter.
+The package loads from `~/.config/tuios/config.d`, with local overrides in
+`~/.config/tuios/config.toml`.
+
+Run `tj` in Fish to open or create a session for the current project. It uses
+the Git root or, outside Git, the current folder. The session name comes from
+the folder name. Use `tj my-project` to choose a name, for example when two
+projects have the same folder name.
+
+Set up the workspaces by hand, or open the Tape Manager with
+`Ctrl+a`, `T`, `m` in the new session and play `dotfiles-project` once for
+the optional Code, Agents, Remote and Monitor layout. In the Agents workspace,
+run `codex` and `claude` in the corresponding shells when you need them.
+
+Detach with `Ctrl+a`, `d` and return with `tuios attach my-project`. The
+daemon keeps the session running while detached. After a restart, TUIOS
+restores the layout and working directories with fresh shells.
+
+To reuse the current workspace in another session, save it with `Ctrl+a`,
+`L`, `s` and load it with `Ctrl+a`, `L`, `l`. To record the steps for a
+multi-workspace setup, start with `Ctrl+a`, `T`, `r`, build the setup,
+and stop with `Ctrl+a`, `T`, `s`. Replay it from the Tape Manager.
+
+| Key | Action |
+| --- | --- |
+| `Ctrl+a` | Leader. Press twice to send `Ctrl+a` to the pane. |
+| `Ctrl+p` | Command palette |
+| `Ctrl+1`–`Ctrl+5` | Select the numbered workspace in the current session |
+| `Ctrl+6` | Pane navigator |
+| `Ctrl+7` | Toggle pane zoom |
+| `Ctrl+8` / `Ctrl+9` | Previous / next TUIOS pane |
+| `Ctrl+0` | Toggle scratch terminal |
+| `Ctrl+h/j/k/l` | Navigate Neovim splits and adjacent TUIOS panes |
+
 ## Hooks
 
 Dotter runs `.dotter/pre_deploy.sh` before and `.dotter/post_deploy.sh` after every deploy. Both scripts are rendered as Handlebars templates, so they have access to all variables and built-ins.
@@ -159,6 +196,7 @@ Dotter runs `.dotter/pre_deploy.sh` before and `.dotter/post_deploy.sh` after ev
 | tmux     | Installs `tmux` and `tpack` via mise, runs `tpack install` inside a headless tmux server. Skipped if `mise` is not on PATH.                                                                                         |
 | starship | Installs `starship` via mise. Warns if `mise` is not on PATH.                                                                                                                                                       |
 | zellij   | Installs `zellij` via mise. Warns if `mise` is not on PATH.                                                                                                                                                         |
+| tuios    | Sets up the TUIOS integration and skill for each installed agent CLI (OpenCode, Codex, Claude Code).                                                                                                                  |
 | ghostty  | Warns if `ghostty` binary missing (with install link).                                                                                                                                                              |
 
 > [!WARNING]

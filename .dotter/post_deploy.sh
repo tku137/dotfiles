@@ -130,6 +130,26 @@ echo "  WARNING: mise not found, skipping zellij installation."
 {{/if}}
 {{/if}}
 
+{{#if dotter.packages.tuios}}
+echo "[tuios]"
+if command -v tuios &>/dev/null; then
+  for cli in opencode codex claude; do
+    if command -v "$cli" &>/dev/null; then
+      integration="$cli"
+      if [ "$cli" = claude ]; then
+        integration=claude-code
+      fi
+      echo "  Installing the $integration integration and skill..."
+      if ! tuios integration install "$integration" >/dev/null; then
+        echo "  WARNING: TUIOS integration install failed for $integration." >&2
+      fi
+    fi
+  done
+else
+  echo "  WARNING: tuios not found, skipping agent integrations."
+fi
+{{/if}}
+
 {{#if (is_executable "mise")}}
 echo "[mise] Pruning old versions..."
 mise --quiet prune --yes 2>&1 >/dev/null

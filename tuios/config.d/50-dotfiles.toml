@@ -1,0 +1,57 @@
+[startup]
+tiled = true
+daemon = true
+open_default_window = true
+start_in_terminal_mode = true
+
+[appearance]
+theme = "tokyonight"
+nvim_navigation = true
+scroll_column_width = 67
+scroll_column_max = 100
+scroll_column_presets = [50, 67, 100]
+
+[appearance.sidebar]
+files_style = "tree"
+
+[keybindings]
+leader_key = "ctrl+a"
+leader_twice = "send"
+
+[keybindings.workspaces]
+switch_workspace_1 = ["ctrl+1"]
+switch_workspace_2 = ["ctrl+2"]
+switch_workspace_3 = ["ctrl+3"]
+switch_workspace_4 = ["ctrl+4"]
+switch_workspace_5 = ["ctrl+5"]
+switch_workspace_6 = []
+switch_workspace_7 = []
+switch_workspace_8 = []
+switch_workspace_9 = []
+
+[keybindings.window_management]
+prev_window = ["shift+tab", "ctrl+8"]
+next_window = ["tab", "ctrl+9"]
+
+[keybindings.terminal_mode]
+terminal_prev_window = ["alt+shift+tab", "ctrl+8"]
+terminal_next_window = ["alt+tab", "ctrl+9"]
+terminal_focus_left = ["ctrl+h"]
+focus_down = ["ctrl+j"]
+focus_up = ["ctrl+k"]
+terminal_focus_right = ["ctrl+l"]
+
+[[actions]]
+name = "nav-pane-navigator"
+action = "choose_tree"
+key = "ctrl+6"
+
+[[actions]]
+name = "nav-zoom"
+action = "toggle_zoom"
+key = "ctrl+7"
+
+[[actions]]
+name = "nav-scratch"
+action = "toggle_scratch"
+key = "ctrl+0"
