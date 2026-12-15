@@ -192,6 +192,7 @@ Dotter runs `.dotter/pre_deploy.sh` before and `.dotter/post_deploy.sh` after ev
 | tmux     | Installs `tmux` and `tpack` via mise, runs `tpack install` inside a headless tmux server. Skipped if `mise` is not on PATH.                                                                                         |
 | starship | Installs `starship` via mise. Warns if `mise` is not on PATH.                                                                                                                                                       |
 | zellij   | Installs `zellij` via mise. Warns if `mise` is not on PATH.                                                                                                                                                         |
+| tuios    | Sets up the TUIOS integration and skill for each installed agent CLI (OpenCode, Codex, Claude Code).                                                                                                                  |
 | ghostty  | Warns if `ghostty` binary missing (with install link).                                                                                                                                                              |
 
 > [!WARNING]
