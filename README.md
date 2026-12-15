@@ -150,8 +150,12 @@ Add `"tuios"` to `packages` in `.dotter/local.toml` and deploy with Dotter.
 The package loads from `~/.config/tuios/config.d`, with local overrides in
 `~/.config/tuios/config.toml`.
 
-Start a session for a project with `tuios new my-project` from the project
-directory. Set up its workspaces by hand, or open the Tape Manager with
+Run `tj` in Fish to open or create a session for the current project. It uses
+the Git root or, outside Git, the current folder. The session name comes from
+the folder name. Use `tj my-project` to choose a name, for example when two
+projects have the same folder name.
+
+Set up the workspaces by hand, or open the Tape Manager with
 `Ctrl+a`, `T`, `m` in the new session and play `dotfiles-project` once for
 the optional Code, Agents, Remote and Monitor layout. In the Agents workspace,
 run `codex` and `claude` in the corresponding shells when you need them.
